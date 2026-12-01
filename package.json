@@ -20,7 +20,7 @@
         "ts-jest": "^29.4.14",
         "typescript": "^5.9.3",
         "@fortawesome/fontawesome-free": "^7.3.1",
-        "chart.js": "^4.5.1",
+        "chart.js": "^4.6.1",
         "esbuild": "^0.28.2",
         "esbuild-plugin-copy": "^2.1.1",
         "esbuild-sass-plugin": "^3.7.0",
