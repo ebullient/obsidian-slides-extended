@@ -1,3 +1,4 @@
+import { expect, test } from 'vitest';
 import { MarkdownProcessor } from '../src/obsidian/markdownProcessor';
 import { when } from 'ts-mockito';
 import { prepare } from './testUtils';

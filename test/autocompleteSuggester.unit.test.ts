@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, test } from "vitest";
 import { AutoCompleteSuggest } from "../src/obsidian/suggesters/AutoCompleteSuggester";
 
 function makeEditor(line: string) {

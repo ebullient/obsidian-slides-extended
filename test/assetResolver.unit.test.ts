@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import path from "node:path";
 import {
     type AssetLookup,
