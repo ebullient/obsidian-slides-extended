@@ -258,7 +258,7 @@ export class MarkdownProcessor {
     postProcess = (element: HTMLElement) => {
         const paragraphs = element.findAll("p");
         for (const paragraph of paragraphs) {
-            if (paragraph.innerText.startsWith(":::")) {
+            if (paragraph.textContent.startsWith(":::")) {
                 paragraph.remove();
             }
         }

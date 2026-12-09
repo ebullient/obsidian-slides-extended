@@ -125,3 +125,34 @@ Should render as `n^2` in all 4 cases:
 Note: this will not work for ordered lists.
 
 ---
+
+::: block
+  
+#### Header
+_and_
+Paragraph content
+*in same block*
+  
+:::
+  
+---
+  
+no color
+  
+::: block <!-- element style="background-color: red;" -->
+  
+everything inside this block has red background color
+  
+::: block <!-- element style="background-color: blue;" -->
+  
+blue
+  
+:::
+  
+red
+  
+:::
+  
+no color
+
+---

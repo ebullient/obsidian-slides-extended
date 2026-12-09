@@ -352,7 +352,7 @@ function firstFromPosition(
     for (const token of tokens) {
         const pos = target.indexOf(token, position);
         if (pos !== -1) {
-            result = result < pos ? result : pos;
+            result = Math.min(result, pos);
         }
     }
     return result + 1;
