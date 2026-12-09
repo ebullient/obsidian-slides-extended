@@ -55,7 +55,7 @@
         "eslint-plugin-obsidianmd": "^0.4.2",
         "globals": "^17.13.0",
         "jest": "^30.5.2",
-        "obsidian": "^1.13.1",
+        "obsidian": "^1.14.4",
         "obsidian-utilities": "^1.1.5",
         "reveal.js": "^5.2.1",
         "sass": "^1.105.0",
