@@ -1,3 +1,4 @@
+import { expect, test } from 'vitest';
 import { CommentParser, Comment } from '../src/obsidian/comment';
 import { YamlStore } from '../src/yaml/yamlStore';
 import { getSlideOptions } from './testUtils';

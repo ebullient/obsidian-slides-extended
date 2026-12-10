@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`Extended Markdown Syntax >  Block Comments 1`] = `""<!-- .slide: class=\\"drop\\" -->\\n<div class=\\"\\" style=\\"position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center\\" absolute=\\"true\\">\\n\\n<div class=\\"block\\">\\n\\n#### Header\\n_and_\\nParagraph content\\n*in same block*\\n\\n</div>\\n</div>\\n---\\n<!-- .slide: class=\\"drop\\" -->\\n<div class=\\"\\" style=\\"position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center\\" absolute=\\"true\\">\\n\\nno color\\n\\n<div class=\\"block\\">\\n\\n<!-- .element: style=\\"background-color: red\\" -->\\n\\neverything inside this block has red background color\\n\\n<div class=\\"block\\">\\n\\n<!-- .element: style=\\"background-color: blue\\" -->\\n\\nblue\\n\\n</div>\\n\\n\\n\\nred\\n\\n</div>\\n\\n\\n\\nno color\\n</div>""`;
 

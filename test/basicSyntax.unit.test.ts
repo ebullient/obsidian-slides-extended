@@ -1,3 +1,4 @@
+import { expect, test } from 'vitest';
 import { MarkdownProcessor } from '../src/obsidian/markdownProcessor';
 import { restoreFencedCode } from '../src/obsidian/fencedCode';
 import { when } from 'ts-mockito';

@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import { DEFAULT_SETTINGS } from "../src/slidesExtended-constants";
 import {
     migrateSettings,
