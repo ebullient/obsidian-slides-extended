@@ -115,3 +115,32 @@ test("Fenced Code Primitive > indented block without fence delimiters is left un
 
     expect(protectedText).toBe(input);
 });
+
+test("Fenced Code Primitive > placeholders omit base64 padding for all byte-length remainders", () => {
+    const cases = [
+        { remainder: 0, fence: "```js\nab\n```" },
+        { remainder: 1, fence: "```js\nabc\n```" },
+        { remainder: 2, fence: "```js\na\n```" },
+        { remainder: 1, fence: "```js\n🎉!!\n```" },
+    ];
+
+    for (const { remainder, fence } of cases) {
+        expect(Buffer.byteLength(fence, "utf8") % 3).toBe(remainder);
+
+        const input = `\n${fence}\n`;
+        const protectedText = protectFencedCode(input);
+
+        expect(protectedText).not.toContain("=");
+        expect(restoreFencedCode(protectedText)).toBe(input);
+
+        // Mirror reveal-dist's browser-side ObsidianMarkdown decoder.
+        const match =
+            /^FENCEDCODE([^:]*):[01]:([A-Za-z0-9+/=]*)ECODDECNEF$/.exec(
+                protectedText.trim(),
+            );
+        expect(match).not.toBeNull();
+        const binary = atob(match[2]);
+        const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+        expect(new TextDecoder("utf-8").decode(bytes)).toBe(fence);
+    }
+});

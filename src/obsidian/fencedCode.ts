@@ -1,5 +1,5 @@
-// No backtick/tilde/dash, so a placeholder can never be re-matched as a
-// fence or slide separator on a later protect pass.
+// No backtick/tilde/dash/equals, so a placeholder can never be re-matched as a
+// fence, slide separator, or ==highlight== on a later pass.
 const PLACEHOLDER_PREFIX = "FENCEDCODE";
 const PLACEHOLDER_SUFFIX = "ECODDECNEF";
 // ":" is in neither the type alphabet nor base64, so it unambiguously
@@ -139,7 +139,12 @@ function makePlaceholder(
     closed: boolean,
     fenceText: string,
 ): string {
-    const encoded = Buffer.from(fenceText, "utf8").toString("base64");
+    // Strip "=" padding so placeholders never contain "==", which would
+    // otherwise pair across FormatProcessor's /==([^=]*)==/gm rule. Both
+    // Buffer.from(..., "base64") and browser atob() accept unpadded base64.
+    const encoded = Buffer.from(fenceText, "utf8")
+        .toString("base64")
+        .replace(/=+$/, "");
     const closedFlag = closed ? "1" : "0";
     return `${PLACEHOLDER_PREFIX}${type}${TYPE_SEPARATOR}${closedFlag}${TYPE_SEPARATOR}${encoded}${PLACEHOLDER_SUFFIX}`;
 }

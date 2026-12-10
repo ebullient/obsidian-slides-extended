@@ -188,3 +188,41 @@ Top-level content after the embed.
 
 	return expect(restoreFencedCode(sut.process(markdown, options))).toMatchSnapshot();
 });
+
+test('Code Block Syntax > two fenced blocks with length % 3 === 1 on the same slide are not corrupted by highlight syntax', () => {
+	const firstFence = '```js\nabc\n```';
+	const secondFence = '```js\nxyz\n```';
+	expect(Buffer.byteLength(firstFence, 'utf8') % 3).toBe(1);
+	expect(Buffer.byteLength(secondFence, 'utf8') % 3).toBe(1);
+
+	const input = `\n${firstFence}\n\nBetween blocks\n\n${secondFence}\n`;
+	const { options, markdown } = prepare(input);
+	const sut = new MarkdownProcessor(utilsInstance);
+
+	const processed = sut.process(markdown, options);
+	const restored = restoreFencedCode(processed);
+
+	expect(processed).not.toContain('<mark>');
+	expect(restored).not.toContain('FENCEDCODE');
+	expect(restored).not.toContain('ECODDECNEF');
+	expect(restored).toContain(firstFence);
+	expect(restored).toContain('Between blocks');
+	expect(restored).toContain(secondFence);
+});
+
+test('Code Block Syntax > fenced block with length % 3 === 1 alongside ==highlight== on the same slide', () => {
+	const fence = '```js\nabc\n```';
+	expect(Buffer.byteLength(fence, 'utf8') % 3).toBe(1);
+
+	const input = `\n${fence}\n\nKeep ==highlighted== text intact.\n`;
+	const { options, markdown } = prepare(input);
+	const sut = new MarkdownProcessor(utilsInstance);
+
+	const processed = sut.process(markdown, options);
+	const restored = restoreFencedCode(processed);
+
+	expect(restored).not.toContain('FENCEDCODE');
+	expect(restored).not.toContain('ECODDECNEF');
+	expect(restored).toContain(fence);
+	expect(restored).toContain('Keep <mark>highlighted</mark> text intact.');
+});
