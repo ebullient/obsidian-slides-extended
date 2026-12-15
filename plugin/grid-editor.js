@@ -9,7 +9,7 @@
     window.GridEditor = window.GridEditor || {
         id: "GridEditor",
 
-        // Readable from the parent frame for future use; keep in sync with
+        // Keep one decimal for the readout. Round tags to integers to match
         // GRID_COORDINATE_PRECISION in src/reveal/revealPreviewView.ts.
         precision: 1,
 
@@ -26,7 +26,7 @@
         // The markdown <grid> tag for a drawn rectangle, matching the format
         // inserted by the Obsidian plugin (src/reveal/revealPreviewView.ts).
         buildGridTag(left, top, width, height) {
-            const p = this.precision ?? 1;
+            const p = 0;
             return `<grid drag="${width.toFixed(p)} ${height.toFixed(p)}" drop="${left.toFixed(p)} ${top.toFixed(p)}">\n\n</grid>\n`;
         },
 
