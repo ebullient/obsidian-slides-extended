@@ -11,6 +11,17 @@ describe("Script injection in templates", () => {
             "utf-8",
         );
 
+        it("loads and registers GridEditor only in edit mode", () => {
+            const preview = Mustache.render(template, { base: "/", editMode: true });
+            expect(preview).toContain('<script src="/plugin/grid-editor.js"></script>');
+            expect(preview).toContain("GridEditor,");
+
+            const normal = Mustache.render(template, {});
+            expect(normal).not.toContain("grid-editor.js");
+            expect(normal).not.toContain("GridEditor,");
+            expect(normal).toContain("RevealHighlight,");
+        });
+
         it("should render local script tags", () => {
             const context = {
                 scriptPaths: ["my-plugin.js", "utils.js"],

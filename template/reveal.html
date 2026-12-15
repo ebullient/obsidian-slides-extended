@@ -111,6 +111,9 @@
     <script src="{{{base}}}plugin/notes/notes.js"></script>
     <script src="{{{base}}}plugin/markdown/markdown.js"></script>
     <script src="{{{base}}}plugin/obsidian-markdown.js"></script>
+    {{#editMode}}
+    <script src="{{{base}}}plugin/grid-editor.js"></script>
+    {{/editMode}}
     <script src="{{{base}}}plugin/highlight/highlight.js"></script>
 
     <script src="{{{base}}}plugin/zoom/zoom.js"></script>
@@ -191,6 +194,9 @@
             transition: 'default', // none/fade/slide/convex/concave/zoom
             plugins: [
                 ObsidianMarkdown,
+                {{#editMode}}
+                GridEditor,
+                {{/editMode}}
                 RevealHighlight,
                 RevealZoom,
                 RevealNotes,
