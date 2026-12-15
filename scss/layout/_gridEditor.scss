@@ -1,0 +1,104 @@
+.slides-extended-coordinates {
+    position: fixed;
+    top: 8px;
+    right: 8px;
+    z-index: 1000;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-family: monospace;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+.slides-extended-copied-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    z-index: 1000;
+    padding: 6px 14px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.slides-extended-copied-toast.is-visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.slides-extended-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 2147483647;
+    background: transparent;
+    transform: translateZ(1000px);
+}
+
+body.slides-extended-edit-mode .slides-extended-overlay {
+    display: block;
+}
+
+.slides-extended-rect-layer {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 2147483646;
+    pointer-events: none;
+    transform: translateZ(1px);
+}
+
+body.slides-extended-edit-mode .slides-extended-rect-layer {
+    display: block;
+}
+
+body.slides-extended-edit-mode .reveal .slides section * {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body.slides-extended-edit-mode .reveal .slides [data-slides-grid] {
+    overflow: visible !important;
+}
+
+.slides-extended-draw-rect {
+    position: absolute;
+    border: 2px dotted green;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.slides-extended-grid-indicator {
+    position: absolute;
+    border: 2px dashed darkgray;
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 2147483646;
+}
+
+.slides-extended-grid-indicator.is-active {
+    border: 2px solid orange;
+}
+
+.slides-extended-gridlines {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.slides-extended-gridline {
+    border: thin dotted blue;
+    box-sizing: border-box;
+}
