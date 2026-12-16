@@ -187,6 +187,7 @@ export class YamlParser {
             "enableCustomControls",
             "enableTimeBar",
             "enablePointer",
+            "enableSpeakerView",
             "mathEngine",
         ];
 

@@ -18,6 +18,7 @@ export interface SlidesExtendedSettings {
     enableChalkboard: boolean;
     enableMenu: boolean;
     enablePointer: boolean;
+    enableSpeakerView: boolean;
     enableTimeBar: boolean;
     theme: string;
     highlightTheme: string;

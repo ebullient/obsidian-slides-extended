@@ -16,6 +16,7 @@ export const DEFAULT_SETTINGS: SlidesExtendedSettings = {
     enableOverview: false,
     enableMenu: false,
     enablePointer: false,
+    enableSpeakerView: true,
     enableTimeBar: false,
     theme: "black",
     highlightTheme: "zenburn",

@@ -535,6 +535,31 @@ export class SlidesExtendedSettingTab extends PluginSettingTab {
                         },
                     },
                     {
+                        name: "Speaker view",
+                        desc: "Enable the speaker view plugin (press S to open the speaker view window).",
+                        render: (setting: Setting) => {
+                            setting
+                                .addButton((btn) => {
+                                    btn.setButtonText(
+                                        "enableSpeakerView",
+                                    ).setDisabled(true);
+                                })
+                                .addToggle((value) =>
+                                    value
+                                        .setValue(
+                                            this.plugin.settings
+                                                .enableSpeakerView,
+                                        )
+                                        .onChange(async (value) => {
+                                            await this.setControlValue(
+                                                "enableSpeakerView",
+                                                value,
+                                            );
+                                        }),
+                                );
+                        },
+                    },
+                    {
                         name: "Overview",
                         desc: "When enabled, display a presentation overview button.",
                         render: (setting: Setting) => {

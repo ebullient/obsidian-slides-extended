@@ -161,6 +161,7 @@ export class RevealRenderer {
             enableMenu,
             enableTimeBar,
             enablePointer,
+            enableSpeakerView,
             mathEngine,
         } = settings;
 
@@ -188,6 +189,7 @@ export class RevealRenderer {
             enableOverview,
             enableMenu,
             enablePointer,
+            enableSpeakerView,
             enableTimeBar,
             isKaTeX,
             isMathJax,
