@@ -56,7 +56,17 @@ export class GridTransformer implements AttributeTransformer {
             element.deleteAttribute("drop");
         }
 
-        if (element.getAttribute("align") || drop) {
+        const isContainer = element.getAttribute("onTarget") === undefined;
+
+        if (!isContainer) {
+            if (
+                element.getAttribute("align") &&
+                !element.hasStyle("align-self")
+            ) {
+                this.applyAlignSelf(element, element.getAttribute("align"));
+            }
+            element.deleteAttribute("align");
+        } else if (element.getAttribute("align") || drop) {
             const flow = element.getAttribute("flow");
             const [align, alignItems, justifyContent, stretch] =
                 this.getAlignment(element.getAttribute("align"), flow);
@@ -98,6 +108,25 @@ export class GridTransformer implements AttributeTransformer {
             }
             element.deleteAttribute("flow");
             element.deleteAttribute("justify-content");
+        }
+    }
+
+    applyAlignSelf(element: Properties, align: string) {
+        switch (align) {
+            case "left":
+                element.addStyle("align-self", "start");
+                break;
+            case "right":
+                element.addStyle("align-self", "end");
+                break;
+            case "center":
+                element.addStyle("align-self", "center");
+                break;
+            case "stretch":
+                element.addStyle("align-self", "stretch");
+                break;
+            default:
+                break;
         }
     }
 
