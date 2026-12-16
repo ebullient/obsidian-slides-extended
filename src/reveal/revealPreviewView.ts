@@ -19,6 +19,8 @@ export class RevealPreviewView extends ItemView {
     private urlRegex = /#\/(\d*)(?:\/(\d*))?(?:\/(\d*))?/;
     private yaml: YamlParser;
     private plugin: SlidesExtendedPlugin;
+    private editAction: HTMLElement;
+    private gridAction: HTMLElement;
 
     constructor(
         leaf: WorkspaceLeaf,
@@ -49,10 +51,19 @@ export class RevealPreviewView extends ItemView {
             this.openInBrowser();
         });
 
-        this.addAction("grid", "Show grid", () => {
+        this.gridAction = this.addAction("grid", "Show grid", () => {
             settings.showGrid = !settings.showGrid;
+            this.updateGridIcon();
             this.reloadIframe();
         });
+        this.updateGridIcon();
+
+        this.editAction = this.addAction(
+            "square-dashed-mouse-pointer",
+            "Toggle edit mode",
+            () => void this.toggleEditMode(),
+        );
+        this.updateEditModeIcon();
 
         this.addAction("refresh", "Refresh slides", () => {
             this.reloadIframe();
@@ -85,6 +96,31 @@ export class RevealPreviewView extends ItemView {
         window.open(this.home);
     }
 
+    async toggleEditMode() {
+        this.plugin.settings.editMode = !this.plugin.settings.editMode;
+        await this.plugin.saveSettings();
+        this.updateEditModeIcon();
+        this.reloadIframe();
+    }
+
+    updateEditModeIcon() {
+        this.editAction.toggleClass("is-active", this.plugin.settings.editMode);
+        this.editAction.setAttribute(
+            "aria-pressed",
+            this.plugin.settings.editMode ? "true" : "false",
+        );
+        this.editAction.setAttribute(
+            "title",
+            this.plugin.settings.editMode
+                ? "Disable edit mode"
+                : "Enable edit mode",
+        );
+    }
+
+    updateGridIcon() {
+        this.gridAction.toggleClass("is-active", this.plugin.settings.showGrid);
+    }
+
     printPresentation() {
         window.open(`${this.home.toString()}?print-pdf`);
     }
@@ -96,6 +132,19 @@ export class RevealPreviewView extends ItemView {
     }
 
     onMessage(msg: MessageEvent) {
+        if (this.isFocusFrameMessage(msg.data)) {
+            const frame = this.containerEl.querySelector("iframe");
+            if (
+                !this.plugin.settings.editMode ||
+                !frame?.contentWindow ||
+                msg.source !== frame.contentWindow
+            ) {
+                return;
+            }
+            frame.focus();
+            return;
+        }
+
         const data = String(msg.data);
         if (data.includes("?export")) {
             this.setUrl(data.split("?")[0]);
@@ -117,6 +166,14 @@ export class RevealPreviewView extends ItemView {
                 view.editor.setCursor({ line: line, ch: 0 });
             }
         }
+    }
+
+    isFocusFrameMessage(data: unknown): boolean {
+        return (
+            typeof data === "object" &&
+            data !== null &&
+            (data as { type?: string }).type === "slides-extended-focus-frame"
+        );
     }
 
     onLineChanged(line: number) {
