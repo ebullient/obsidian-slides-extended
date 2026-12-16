@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import path from "node:path";
 import { FileSystemAdapter } from "obsidian";
 import type { SlidesExtendedSettings } from "../src/@types";

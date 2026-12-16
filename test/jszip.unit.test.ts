@@ -1,3 +1,4 @@
+import { expect, test } from "vitest";
 import JSZip from "@progress/jszip-esm";
 import { SlidesExtendedDistribution } from "../src/slidesExtended-Distribution";
 
