@@ -52,6 +52,12 @@ export class RevealPreviewView extends ItemView {
             this.openInBrowser();
         });
 
+        if (settings.enableSpeakerView) {
+            this.addAction("speech", "Open speaker view", () => {
+                this.openSpeakerView();
+            });
+        }
+
         this.gridAction = this.addAction("grid", "Show grid", () => {
             settings.showGrid = !settings.showGrid;
             this.updateGridIcon();
@@ -95,6 +101,12 @@ export class RevealPreviewView extends ItemView {
 
     openInBrowser() {
         window.open(this.home);
+    }
+
+    openSpeakerView() {
+        const url = new URL(this.home);
+        url.searchParams.set("notes", "true");
+        window.open(url);
     }
 
     async toggleEditMode() {
