@@ -10,9 +10,6 @@ import { YamlParser } from "../yaml/yamlParser";
 
 export const REVEAL_PREVIEW_VIEW = "reveal-preview-view";
 
-// Change to 1 to emit one-decimal precision once upstream accepts decimals.
-const GRID_COORDINATE_PRECISION = 0;
-
 export class RevealPreviewView extends ItemView {
     url = "about:blank";
     private home: URL;
@@ -103,6 +100,7 @@ export class RevealPreviewView extends ItemView {
         this.plugin.settings.editMode = !this.plugin.settings.editMode;
         await this.plugin.saveSettings();
         this.updateEditModeIcon();
+        this.reloadIframe();
     }
 
     updateEditModeIcon() {
@@ -134,10 +132,7 @@ export class RevealPreviewView extends ItemView {
     }
 
     onMessage(msg: MessageEvent) {
-        if (
-            this.isGridDrawMessage(msg.data) ||
-            this.isFocusFrameMessage(msg.data)
-        ) {
+        if (this.isFocusFrameMessage(msg.data)) {
             const frame = this.containerEl.querySelector("iframe");
             if (
                 !this.plugin.settings.editMode ||
@@ -146,19 +141,7 @@ export class RevealPreviewView extends ItemView {
             ) {
                 return;
             }
-            if (this.isFocusFrameMessage(msg.data)) {
-                frame.focus();
-                return;
-            }
-            const { left, top, width, height } = msg.data;
-            if (
-                ![left, top, width, height].every(Number.isFinite) ||
-                width <= 0 ||
-                height <= 0
-            ) {
-                return;
-            }
-            this.insertGridAtCursor(msg.data);
+            frame.focus();
             return;
         }
 
@@ -185,67 +168,12 @@ export class RevealPreviewView extends ItemView {
         }
     }
 
-    isGridDrawMessage(data: unknown): boolean {
-        return (
-            typeof data === "object" &&
-            data !== null &&
-            (data as { type?: string }).type === "slides-extended-grid-draw"
-        );
-    }
-
     isFocusFrameMessage(data: unknown): boolean {
         return (
             typeof data === "object" &&
             data !== null &&
             (data as { type?: string }).type === "slides-extended-focus-frame"
         );
-    }
-
-    insertGridAtCursor(data: {
-        left: number;
-        top: number;
-        width: number;
-        height: number;
-        slidesGrid?: string | number | null;
-        slide?: string | null;
-    }) {
-        const view = this.getSourceMarkdownView();
-        if (!view) {
-            return;
-        }
-
-        const grid = `<grid drag="${data.width.toFixed(GRID_COORDINATE_PRECISION)} ${data.height.toFixed(GRID_COORDINATE_PRECISION)}" drop="${data.left.toFixed(GRID_COORDINATE_PRECISION)} ${data.top.toFixed(GRID_COORDINATE_PRECISION)}">\n\n</grid>\n`;
-
-        // Defer to a task after the current focus/blur settle, so the
-        // markdown editor is focused only at the moment of insertion and
-        // does not steal focus during edit-mode navigation.
-        window.setTimeout(() => {
-            if (
-                view.file?.path !== this.plugin.getTargetFile()?.path ||
-                !view.file
-            )
-                return;
-            view.editor.focus();
-            const start = view.editor.getCursor();
-            view.editor.replaceSelection(`${grid}\n`);
-            view.editor.setCursor({ line: start.line + 1, ch: 0 });
-        }, 0);
-    }
-
-    getSourceMarkdownView(): MarkdownView | null {
-        const target = this.plugin.getTargetFile();
-        if (!target) {
-            return null;
-        }
-
-        for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
-            const view = leaf.view as MarkdownView | undefined;
-            if (view?.file && view.file.path === target.path) {
-                return view;
-            }
-        }
-
-        return null;
     }
 
     onLineChanged(line: number) {
