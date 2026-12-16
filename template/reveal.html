@@ -108,7 +108,9 @@
     </div>
 
     <script src="{{{base}}}dist/reveal.js"></script>
+    {{#enableSpeakerView}}
     <script src="{{{base}}}plugin/notes/notes.js"></script>
+    {{/enableSpeakerView}}
     <script src="{{{base}}}plugin/markdown/markdown.js"></script>
     <script src="{{{base}}}plugin/obsidian-markdown.js"></script>
     {{#editMode}}
@@ -199,7 +201,9 @@
                 {{/editMode}}
                 RevealHighlight,
                 RevealZoom,
+                {{#enableSpeakerView}}
                 RevealNotes,
+                {{/enableSpeakerView}}
                 {{#isKaTeX}}
                 RevealMath.KaTeX,
                 {{/isKaTeX}}
