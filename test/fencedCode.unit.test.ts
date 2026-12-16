@@ -1,4 +1,5 @@
 import {
+    maskFencedCode,
     protectFencedCode,
     restoreFencedCode,
 } from "../src/obsidian/fencedCode";
@@ -143,4 +144,33 @@ test("Fenced Code Primitive > placeholders omit base64 padding for all byte-leng
         const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
         expect(new TextDecoder("utf-8").decode(bytes)).toBe(fence);
     }
+});
+
+test("maskFencedCode > blanks fence interior, preserving line count and length", () => {
+    const input =
+        "\nSlide A\n\n```\n---\npaths:\n  - src/**\n---\n```\n\nSlide B\n";
+    const masked = maskFencedCode(input);
+
+    expect(masked.length).toBe(input.length);
+    expect(masked.split(/\r?\n/).length).toBe(input.split(/\r?\n/).length);
+    expect(masked).not.toMatch(/\r?\n---\r?\n/);
+});
+
+test("maskFencedCode > line-shaped offsets outside fences are unaffected", () => {
+    const input =
+        "\nSlide A\n---\nSlide B\n\n```\n---\n```\n\nSlide C\n---\nSlide D\n";
+    const masked = maskFencedCode(input);
+
+    expect(masked.indexOf("Slide A")).toBe(input.indexOf("Slide A"));
+    expect(masked.indexOf("Slide D")).toBe(input.indexOf("Slide D"));
+    expect(masked.match(/\r?\n---\r?\n/g)?.length).toBe(2);
+});
+
+test("maskFencedCode > CRLF line endings are preserved exactly", () => {
+    const input = "\r\n```\r\n---\r\n```\r\n";
+    const masked = maskFencedCode(input);
+
+    expect(masked.length).toBe(input.length);
+    expect(masked).not.toContain("---");
+    expect(masked.match(/\r\n/g)?.length).toBe(input.match(/\r\n/g)?.length);
 });

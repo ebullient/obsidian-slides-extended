@@ -5,6 +5,7 @@ import {
     type WorkspaceLeaf,
 } from "obsidian";
 import type { Options, SlidesExtendedSettings } from "../@types";
+import { maskFencedCode } from "../obsidian/fencedCode";
 import type { SlidesExtendedPlugin } from "../slidesExtended-Plugin";
 import { YamlParser } from "../yaml/yamlParser";
 
@@ -234,10 +235,11 @@ export class RevealPreviewView extends ItemView {
     getSlideLines(source: string, separators: Options) {
         let store = new Map<number, string>();
 
+        const masked = maskFencedCode(source);
         const l = this.getIdxOfRegex(/^/gm, source);
         const h = this.getIdxOfRegex(
             RegExp(separators.separator, "gm"),
-            source,
+            masked,
         );
 
         for (const item of h) {
@@ -252,7 +254,7 @@ export class RevealPreviewView extends ItemView {
 
         const v = this.getIdxOfRegex(
             RegExp(separators.verticalSeparator, "gm"),
-            source,
+            masked,
         );
 
         for (const item of v) {
@@ -349,7 +351,6 @@ export class RevealPreviewView extends ItemView {
         viewContent.addClass("reveal-preview-view");
         viewContent.createEl("iframe", {
             attr: {
-                // @ts-expect-error:
                 src: this.url,
                 sandbox: "allow-scripts allow-same-origin allow-popups",
             },

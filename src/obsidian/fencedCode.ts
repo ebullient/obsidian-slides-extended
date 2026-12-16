@@ -115,6 +115,57 @@ export function transformFencedCodeByType(
     );
 }
 
+/**
+ * Blank out the interior of every fenced code block, leaving line count and
+ * line breaks untouched so character offsets into the result still map 1:1
+ * to offsets in the original markdown. Unlike protectFencedCode, this never
+ * changes the source's line structure, so callers that need to translate a
+ * match position back to a line number (e.g. slide separator detection) can
+ * mask fences first without throwing off that mapping.
+ */
+export function maskFencedCode(markdown: string): string {
+    let result = "";
+    let cursor = 0;
+
+    OPENING_FENCE_REGEX.lastIndex = 0;
+
+    for (
+        let match = OPENING_FENCE_REGEX.exec(markdown);
+        match !== null;
+        match = OPENING_FENCE_REGEX.exec(markdown)
+    ) {
+        if (match.index < cursor) {
+            continue;
+        }
+
+        const [openingLine, indent, fenceChar] = match;
+        const fenceStart = match.index;
+        const contentStart = fenceStart + openingLine.length;
+
+        const closingRegex = new RegExp(
+            `^${escapeRegExp(indent)}${fenceChar[0]}{${fenceChar.length},}[ \\t]*(?:\\r\\n|\\r|\\n|$)`,
+            "gm",
+        );
+        closingRegex.lastIndex = contentStart;
+
+        const closingMatch = closingRegex.exec(markdown);
+        const fenceEnd = closingMatch
+            ? closingMatch.index + closingMatch[0].length
+            : markdown.length;
+
+        result += markdown.slice(cursor, contentStart);
+        result += markdown
+            .slice(contentStart, fenceEnd)
+            .replace(/[^\r\n]/g, " ");
+
+        cursor = fenceEnd;
+        OPENING_FENCE_REGEX.lastIndex = cursor;
+    }
+
+    result += markdown.slice(cursor);
+    return result;
+}
+
 /** Strip a FencedBlock's opening and closing fence lines, returning just the content between them. */
 export function extractFenceContent(fenceText: string): string {
     const openingMatch = /^(`{3,}|~{3,})[^\r\n]*(?:\r\n|\r|\n|$)/.exec(
