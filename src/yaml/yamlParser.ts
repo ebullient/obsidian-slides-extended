@@ -44,6 +44,23 @@ function coerceNumericRevealOptions(
     return options;
 }
 
+/**
+ * reveal.js's `slideNumber` accepts `false`, `true`, or a format string
+ * (e.g. "h.v", "c/t"). The settings dropdown stores "false"/"true" as
+ * strings, which must become real booleans or reveal.js treats them as a
+ * (truthy, literal) format string instead of toggling the feature.
+ */
+function coerceSlideNumberOption(
+    options: Record<string, unknown>,
+): Record<string, unknown> {
+    if (options.slideNumber === "true") {
+        options.slideNumber = true;
+    } else if (options.slideNumber === "false") {
+        options.slideNumber = false;
+    }
+    return options;
+}
+
 export class YamlParser {
     private settings: SlidesExtendedSettings;
 
@@ -158,7 +175,7 @@ export class YamlParser {
         );
         const slideSettings = pick(options, revealProps);
         const merged = Object.assign({}, globalSettings, slideSettings);
-        return coerceNumericRevealOptions(merged);
+        return coerceSlideNumberOption(coerceNumericRevealOptions(merged));
     }
 
     getTemplateSettings(options: Partial<Options>) {

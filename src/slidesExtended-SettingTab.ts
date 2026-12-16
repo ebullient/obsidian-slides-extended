@@ -581,27 +581,34 @@ export class SlidesExtendedSettingTab extends PluginSettingTab {
                         },
                     },
                     {
-                        name: "Slide numbers",
-                        desc: "Display the page number of the current slide.",
-                        render: (setting: Setting) => {
-                            setting
-                                .addButton((btn) => {
-                                    btn.setButtonText(
-                                        "slideNumber",
-                                    ).setDisabled(true);
-                                })
-                                .addToggle((value) =>
-                                    value
-                                        .setValue(
-                                            this.plugin.settings.slideNumber,
-                                        )
-                                        .onChange(async (value) => {
-                                            await this.setControlValue(
-                                                "slideNumber",
-                                                value,
-                                            );
-                                        }),
-                                );
+                        name: "Slide numbers (slideNumber)",
+                        desc: "Display the page number of the current slide, optionally in a custom format.",
+                        control: {
+                            type: "dropdown",
+                            key: "slideNumber",
+                            options: {
+                                false: "Off",
+                                true: "On",
+                                "h.v": "Horizontal.Vertical (h.v)",
+                                "h/v": "Horizontal/Vertical (h/v)",
+                                c: "Flat slide count (c)",
+                                "c/t": "Count/Total (c/t)",
+                            },
+                        },
+                    },
+                    {
+                        name: "Show slide numbers in (showSlideNumber)",
+                        desc: "Choose where slide numbers are displayed.",
+                        visible: () =>
+                            this.plugin.settings.slideNumber !== "false",
+                        control: {
+                            type: "dropdown",
+                            key: "showSlideNumber",
+                            options: {
+                                all: "All slides",
+                                print: "Print only",
+                                speaker: "Speaker notes only",
+                            },
                         },
                     },
                     {

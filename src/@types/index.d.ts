@@ -25,7 +25,8 @@ export interface SlidesExtendedSettings {
     transitionSpeed: string;
     controls: boolean;
     progress: boolean;
-    slideNumber: boolean;
+    slideNumber: string;
+    showSlideNumber: string;
     showGrid: boolean;
     editMode: boolean;
     autoComplete: string;
