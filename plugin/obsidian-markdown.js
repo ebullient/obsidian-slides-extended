@@ -14,9 +14,6 @@ window.ObsidianMarkdown = window.ObsidianMarkdown || {
                 if (token.type === "blockquote") {
                     return self.processCallout(this, self, token);
                 }
-                if (token.type === "paragraph") {
-                    return self.processFencedCodePlaceholder(this, self, token);
-                }
             },
             extensions: [
                 {
@@ -47,11 +44,21 @@ window.ObsidianMarkdown = window.ObsidianMarkdown || {
                     // Decodes a fenced-code placeholder (see
                     // src/obsidian/fencedCode.ts) after reveal.js's own
                     // slidify() has already run, so a fence containing
-                    // separator-like text can't be split by it. Dispatches
-                    // to the normal code renderer so highlighting/line
-                    // numbers still work.
+                    // separator-like text can't be split by it. A block
+                    // tokenizer (rather than a walkTokens scan over whole
+                    // paragraph tokens) claims the placeholder before
+                    // marked's own paragraph parsing can merge it with
+                    // unrelated text on an adjacent, non-blank line.
+                    // Dispatches to the normal code renderer so
+                    // highlighting/line numbers still work.
                     name: "fencedcode",
                     level: "block",
+                    start(src) {
+                        return self.findPlaceholderStart(src);
+                    },
+                    tokenizer(src) {
+                        return self.tokenizeFencedCodePlaceholder(src);
+                    },
                     renderer({ meta }) {
                         return this.parser.renderer.code(
                             meta.text,
@@ -67,6 +74,12 @@ window.ObsidianMarkdown = window.ObsidianMarkdown || {
                     // .mermaid elements itself, after this plugin runs.
                     name: "mermaid",
                     level: "block",
+                    start(src) {
+                        return self.findPlaceholderStart(src);
+                    },
+                    tokenizer(src) {
+                        return self.tokenizeMermaidPlaceholder(src);
+                    },
                     renderer({ meta }) {
                         return `<div class="mermaid">\n${meta.text}\n</div>`;
                     },
@@ -77,27 +90,66 @@ window.ObsidianMarkdown = window.ObsidianMarkdown || {
         return revealMarkdownPlugin.init(deck);
     },
 
-    // Matches src/obsidian/fencedCode.ts's placeholder grammar:
-    // FENCEDCODE<type>:<closed 0|1>:<base64>ECODDECNEF
-    fencedCodePlaceholderRegex: /^FENCEDCODE([^:]*):[01]:([A-Za-z0-9+/=]*)ECODDECNEF$/,
+    // Matches src/obsidian/fencedCode.ts's placeholder grammar. Anchored
+    // only at the start (not the end) so a tokenizer can claim just the
+    // placeholder out of source text that continues past it on the same
+    // line or with no blank line before the next block — the situation a
+    // walkTokens-based, whole-paragraph-text match can't handle, because
+    // marked's own block parsing has already merged the placeholder with
+    // that unrelated trailing text by the time walkTokens runs.
+    fencedCodePlaceholderRegex:
+        /^FENCEDCODE([^:]*):([01]):([A-Za-z0-9+/=]*)ECODDECNEF/,
 
-    processFencedCodePlaceholder: (marked, self, token) => {
-        const match = self.fencedCodePlaceholderRegex.exec(token.text.trim());
+    // Cheap pre-check so marked only invokes this extension's tokenizer
+    // where a placeholder might actually start.
+    findPlaceholderStart: (src) => {
+        const index = src.indexOf("FENCEDCODE");
+        return index === -1 ? undefined : index;
+    },
+
+    tokenizeFencedCodePlaceholder: (src) => {
+        const match = window.ObsidianMarkdown.fencedCodePlaceholderRegex.exec(
+            src,
+        );
         if (!match) {
             return;
         }
-        const [, type, encoded] = match;
+        const [raw, type, closed, encoded] = match;
+        // An unclosed fence (see src/obsidian/fencedCode.ts) is left as
+        // inert placeholder text, matching transformFencedCodeByType's
+        // server-side behavior for the same flag.
+        if (closed !== "1" || type === "mermaid") {
+            return;
+        }
+        const self = window.ObsidianMarkdown;
         const fenceText = self.base64ToUtf8(encoded);
         const content = self.fenceContent(fenceText);
+        return {
+            type: "fencedcode",
+            raw,
+            meta: { text: content, lang: type, escaped: false },
+        };
+    },
 
-        if (type === "mermaid") {
-            token.type = "mermaid";
-            token.meta = { text: content };
-        } else {
-            token.type = "fencedcode";
-            token.meta = { text: content, lang: type, escaped: false };
+    tokenizeMermaidPlaceholder: (src) => {
+        const match = window.ObsidianMarkdown.fencedCodePlaceholderRegex.exec(
+            src,
+        );
+        if (!match) {
+            return;
         }
-        return token;
+        const [raw, type, closed, encoded] = match;
+        if (closed !== "1" || type !== "mermaid") {
+            return;
+        }
+        const self = window.ObsidianMarkdown;
+        const fenceText = self.base64ToUtf8(encoded);
+        const content = self.fenceContent(fenceText);
+        return {
+            type: "mermaid",
+            raw,
+            meta: { text: content },
+        };
     },
 
     // Mirrors src/obsidian/fencedCode.ts's extractFenceContent().
