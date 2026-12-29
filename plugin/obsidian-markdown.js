@@ -127,7 +127,11 @@ window.ObsidianMarkdown = window.ObsidianMarkdown || {
         return {
             type: "fencedcode",
             raw,
-            meta: { text: content, lang: type, escaped: false },
+            meta: {
+                text: content,
+                lang: self.codeLanguage(type, fenceText),
+                escaped: false,
+            },
         };
     },
 
@@ -150,6 +154,25 @@ window.ObsidianMarkdown = window.ObsidianMarkdown || {
             raw,
             meta: { text: content },
         };
+    },
+
+    // reveal.js's code renderer reads line numbers and step highlights
+    // ("js [1|2-3]", "js [10: 1|2]") from the language argument, but the
+    // placeholder's type is only the info string's first word. Re-attach
+    // just the bracketed part so nothing else from the info string (e.g.
+    // title="...") ends up in the rendered class attribute.
+    codeLineNumberRegex: /\[\s*((\d*):)?\s*([\s\d,|-]*)\]/,
+
+    codeLanguage: (type, fenceText) => {
+        const self = window.ObsidianMarkdown;
+        if (self.codeLineNumberRegex.test(type)) {
+            return type; // no language, e.g. "``` [1|2]"
+        }
+        const opening = /^(?:`{3,}|~{3,})([^\r\n]*)/.exec(fenceText);
+        const lineNumbers = opening
+            ? self.codeLineNumberRegex.exec(opening[1])
+            : null;
+        return lineNumbers ? `${type} ${lineNumbers[0]}` : type;
     },
 
     // Mirrors src/obsidian/fencedCode.ts's extractFenceContent().
