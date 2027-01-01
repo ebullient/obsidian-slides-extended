@@ -52,7 +52,7 @@
         "esbuild-plugin-copy": "^2.1.1",
         "esbuild-sass-plugin": "^3.7.0",
         "eslint": "^9.39.4",
-        "eslint-plugin-obsidianmd": "^0.4.2",
+        "eslint-plugin-obsidianmd": "^0.6.0",
         "globals": "^17.13.0",
         "jest": "^30.5.2",
         "obsidian": "^1.14.4",
